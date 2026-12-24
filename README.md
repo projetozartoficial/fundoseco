@@ -15,12 +15,12 @@ js/desenho.js     arte em código, convertida em pixel art
 js/som.js         efeitos sonoros gerados na hora
 js/tela.js        interface, cena da luta e salvamento
 img/sprites/      sprites em PNG (opcional)
-fonts/            Jersey 15 e Roboto Condensed, com as licenças
+fonts/            Jersey 15, Roboto Condensed e Zilla Slab, com as licenças
 ```
 
 ## Trocar um personagem por sprite em PNG
 
-1. Desenhe virado para a **direita**, com fundo transparente e quadros de 48 px de altura lado a lado.
+1. Desenhe virado para a **direita**, com fundo transparente e quadros de 48 a 56 px de altura lado a lado.
 2. Salve em `img/sprites/` como `dita-parado.png`, `dita-andar.png` e `dita-ataque.png`.
 3. Em `js/desenho.js`, preencha `SPRITES` com [quadros, largura do quadro]:
 
@@ -30,7 +30,7 @@ const SPRITES={dita:{parado:[2,32],andar:[3,32],ataque:[4,64]}};
 
 Quem não estiver na lista continua com o desenho feito em código.
 
-Códigos dos personagens: `dita`, `caco`, `nono`, `bento`, `irma`, `zuza`, `vaz`, `quit`, `olavo`, `miuda`, `tome`, `onda`.
+Códigos dos personagens: `dita`, `caco`, `nono`, `bento`, `irma`, `zuza`, `vaz`, `quit`, `olavo`, `maite`, `miuda`, `tome`, `onda`.
 
 ## Ajustar o ritmo
 
