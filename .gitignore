@@ -1,8 +1,17 @@
+# Segredos: nunca subir
 .env
 .env.*
 *.pem
 *.key
+*.p12
+secrets.*
+credentials*.json
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+
+# Sistema e editor
 .DS_Store
 Thumbs.db
 .vscode/
+.idea/
 node_modules/

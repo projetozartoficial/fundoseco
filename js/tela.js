@@ -9,7 +9,9 @@ const f=x=>{if(x<1000)return String(Math.floor(x));const u=['','mil','mi','bi','
 const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:m?`${m} min`:`${Math.floor(s)} s`};
 const pct=x=>Math.round(x*100)+'%';
 let S,R,menu='equipe',aba='corda',sel=-1,lote=1,trecho=null,ult=performance.now(),salvo=0,pip=null;
-const salva=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Aviso de cookies: sem o aceite nada do jogo é gravado no aparelho
+const CK='zart_cookie_consent';let aceite=null;try{aceite=localStorage.getItem(CK)}catch{}
+const salva=()=>{S.t=Date.now();if(aceite!='accepted')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const diz=t=>{$('fala').textContent=t};
 const NOMES={conchas:'conchas',ferro:'ferro velho',garrafas:'garrafas',sal:'sal',ovas:'ovas'};
 const qtd=(k,n)=>k=='garrafas'?`${f(n)} ${n==1?'garrafa':'garrafas'}`:k=='ovas'?`${f(n)} ${n==1?'ova':'ovas'}`:k=='ferro'?`${f(n)} de ferro`:`${f(n)} ${NOMES[k]}`;
@@ -59,6 +61,8 @@ $('atalhos').innerHTML=`<button data-a="barra" aria-label="Modo barra">${ico('ba
 $('menu').innerHTML=Object.entries(MENU).map(([k,[n]])=>`<button data-menu="${k}" id="n-${k}">${ico(k)}${n}</button>`).join('');
 $('pips').innerHTML='<i></i>'.repeat(8);
 const curto=id=>({vaz:'Vazante',irma:'Lastro',onda:'Onda'})[id]||HID[id].n.split(' ')[0];
+function mostraAviso(){$('aviso').hidden=false;$('aviso').querySelector('button').focus()}
+function escolhe(v){aceite=v;try{localStorage.setItem(CK,v);if(v=='rejected')localStorage.removeItem(KEY)}catch{}$('aviso').hidden=true;salva();diz(v=='accepted'?'Escolha salva: o progresso fica neste aparelho.':'Escolha salva: jogando sem guardar o progresso.');$('aba').focus()}
 const estr=id=>S.her[id]>1?` +${S.her[id]-1}`:'';
 const quantos=i=>{let n=S.niv[i],c=0,k=0;const a=lote||1e4;while(k<a){const x=custoN(i,n+k);if(!lote&&c+x>S.conchas)break;c+=x;k++}return k?{k,c}:{k:1,c:custoN(i,n)}};
 const cartao=(it,bt)=>{const u=HER.find(h=>S.eq[h.id]?.[it.s]==it.i),c=`${ico(it.s,RAR[it.r].c)}<b>${SLO[it.s].nm[it.r]}${it.p?' +'+it.p:''}</b><small style="color:${RAR[it.r].c}">${RAR[it.r].n}</small><small>+${valor(it)}% de ${SLO[it.s].tx}${crit(it)?`, +${crit(it)}% crítico`:''}</small>${u?`<small class="uso">Com ${u.n}</small>`:''}`;return bt?`<button class="peca" style="--c:${RAR[it.r].c}" data-a="item" data-i="${it.i}">${c}</button>`:`<div class="peca" style="--c:${RAR[it.r].c}">${c}</div>`};
@@ -94,8 +98,11 @@ mare:()=>`<div class="cab"><div><h2>Deixar a maré voltar</h2><p class="no">A á
 diario:()=>`<h2>Diário da descida</h2>${DIA.filter(p=>p[0]<=S.rec).reverse().map(p=>`<div class="pag"><h3>${p[1]}</h3><small>Braça ${p[0]}</small><p>${p[2]}</p></div>`).join('')}<p class="no" style="margin-top:12px">${DIA.find(p=>p[0]>S.rec)?`Próxima página na braça ${DIA.find(p=>p[0]>S.rec)[0]}.`:'Você leu tudo que foi escrito até agora.'}</p>`,
 placar:()=>`<h2>Seus números</h2><div class="placar">${[[f(S.est.mata),'criaturas vencidas'],[f(S.est.chefe),'guardiões vencidos'],[S.rec,'braça recorde'],[S.poco,'andares do Poço'],[f(S.abertas),'garrafas abertas'],[f(S.est.itens),'itens achados'],[S.mares,'marés'],[dur(S.est.seg),'com o jogo aberto']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('')}</div>`
 };
-function rp(){recalc(S,R);const G=MENU[menu][1];
- $('subs').innerHTML=G.map(([k,n])=>`<button role="tab" id="t-${k}" data-aba="${k}" aria-selected="${k==aba}">${n}</button>`).join('');
+// Depois de redesenhar, devolve o foco do teclado ao mesmo botão
+const marca=e=>e&&e.closest?.('#subs,#aba,#time')&&e.tagName=='BUTTON'?e.closest('section,div[id]').id+'|'+e.id+'|'+['a','i','k','h','d','r','n','aba'].map(k=>e.dataset[k]||'').join('|'):null;
+function rp(){const foco=marca(document.activeElement);redesenha();if(foco){const b=[...document.querySelectorAll('#subs button,#aba button,#time button')].find(b=>marca(b)==foco);(b&&!b.disabled?b:$('aba')).focus({preventScroll:true})}}
+function redesenha(){recalc(S,R);const G=MENU[menu][1];
+ $('subs').innerHTML=G.map(([k,n])=>`<button id="t-${k}" data-aba="${k}" aria-current="${k==aba}">${n}</button>`).join('');
  $('aba').innerHTML=VER[aba]();document.querySelectorAll('#menu button').forEach(b=>b.setAttribute('aria-current',b.dataset.menu==menu));
  $('time').innerHTML=S.corda.map((h,i)=>h?`<button class="carta ${sel==i?'sel':''}" style="--c:${RAR[HID[h].r].c}" data-a="slot" data-i="${i}" data-c="${i}" aria-label="${HID[h].n}, trecho ${i+1}">${imgR(h)}<span><b>${curto(h)}</b><small class="det">Nível <span data-c1></span></small><small class="det">Poder <span data-c2></span></small><u><i data-c3></i></u><u class="h"><i data-c4></i></u></span></button>`:`<button class="carta vaga" data-a="slot" data-i="${i}">Trecho vazio</button>`).join('');up()}
 const u=(k,r=document)=>r.querySelector(`[data-u="${k}"]`);
@@ -157,10 +164,10 @@ const AZ={
  mare2(){const s=mare(S);if(!s)return;R=rodada(S);salva();rp();D('Acordamos na praia',`<p>Molhados, amarrados na mesma corda e com ${s} de sal no bolso. O mar foi embora de novo.</p>`)},
  ajustes(){const c=S.cfg,ck=(k,n)=>`<label>${n}<input type="checkbox" id="c-${k}" data-cfg="${k}" ${c[k]?'checked':''}></label>`;D('Ajustes',`<div class="opcoes">${ck('som','Som')}<label>Volume<input type="range" id="c-vol" data-cfg="vol" min="0" max="100" value="${c.vol}"></label>${ck('num','Números de dano')}${ck('tremor','Tremor nos golpes')}</div>
 <h3 style="margin-top:14px">Desmanchar ao cair</h3><div class="opcoes">${Object.keys(SLO).map(k=>`<label>${SLO[k].n}<select id="a-${k}" data-auto="${k}">${['Nada','Raso','Até Meia-água','Até Fundo'].map((n,i)=>`<option value="${i}" ${S.auto[k]==i?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div>
-<h3 style="margin-top:14px">Seu save</h3><p class="no">Fica guardado só neste navegador. Copie o código para não perder ou para levar a outro aparelho.</p><div class="bots"><button class="b2" data-a="exp">Copiar</button><button class="b2" data-a="imp">Colar</button><button class="b2" data-a="zera">Começar do zero</button></div>`,'<button class="b" data-a="fecha">Pronto</button>')},
+<h3 style="margin-top:14px">Seu save</h3><p class="no">${aceite=='accepted'?'Fica guardado só neste navegador.':'Você não aceitou guardar dados, então o progresso some ao fechar a página.'} Copie o código para não perder ou para levar a outro aparelho.</p><div class="bots"><button class="b2" data-a="exp">Copiar</button><button class="b2" data-a="imp">Colar</button><button class="b2" data-a="zera">Começar do zero</button></div>`,'<button class="b" data-a="fecha">Pronto</button>')},
  async exp(){salva();const c=btoa(JSON.stringify(S));let ok=0;try{await navigator.clipboard.writeText(c);ok=1}catch{}D(ok?'Save copiado':'Copie o código',`<p>${ok?'Guarde este código num lugar seguro.':'Selecione tudo e copie.'}</p><textarea readonly aria-label="Código do save">${c}</textarea>`)},
  imp(){D('Colar save','<p>Isso troca o progresso atual pelo do código.</p><textarea id="cod" aria-label="Código do save"></textarea><p id="err" role="alert"></p>','<button class="b" data-a="imp2">Carregar</button><button class="b2" data-a="fecha">Cancelar</button>')},
- imp2(){let o=null;try{o=conserta(JSON.parse(atob($('cod').value.trim())))}catch{}if(!o){$('err').textContent='Esse código não é um save válido. Confira se copiou inteiro.';return}S=o;sel=-1;R=rodada(S);salva();rp();dlg.close()},
+ imp2(){let o=null;try{if($('cod').value.length>3e5)throw 0;o=conserta(JSON.parse(atob($('cod').value.trim())))}catch{}if(!o){$('err').textContent='Esse código não é um save válido. Confira se copiou inteiro.';return}S=o;sel=-1;R=rodada(S);salva();rp();dlg.close()},
  zera(){D('Começar do zero','<p>Apaga todo o progresso deste navegador, inclusive tripulação e sal. Não dá para desfazer.</p>','<button class="b" data-a="zera2">Apagar tudo</button><button class="b2" data-a="fecha">Cancelar</button>')},
  zera2(){S=novo();R=rodada(S);menu='equipe';aba='corda';sel=-1;salva();rp();dlg.close()},
  // Modo barra: janelinha por cima de tudo onde o navegador deixa; senão, só a luta na tela
@@ -169,6 +176,7 @@ const AZ={
   document.body.classList.add('barra');$('sai').hidden=false;mede()}
 };
 function clica(e){const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.id=='ck-sim'||b.id=='ck-nao')return escolhe(b.id=='ck-sim'?'accepted':'rejected');if(b.id=='ck-abre')return mostraAviso();
  if(b.id=='sai'){document.body.classList.remove('barra');b.hidden=true;mede();return}
  if(b.id=='desce'){if(R.modo)R=rodada(S);else{S.preso=0;S.kills=0}up();return}
  if(b.dataset.menu)return vaiPara(b.dataset.menu,MENU[b.dataset.menu][1][0][0]);
@@ -186,10 +194,10 @@ function eventos(){const c=S.cfg,ch=H-40;for(const e of R.ev){const x=posX(e.i||
  if(e.k=='hab'){sopra(e.n,x,ch-48,COR[e.t],12);solta(x,ch-14,COR[e.t],12,70);toca('habilidade',c)}
  if(e.k=='morreu'){sopra('+'+f(e.g),ex,ch-18,'#ecf24d',e.ch?20:13);solta(ex,ch-12,'#f4a98a',e.ch?40:12,e.ch?120:60);toca('morreu',c)}
  if(e.k=='item'&&!e.it.suc){sopra(SLO[e.it.s].nm[e.it.r],ex,ch-6,RAR[e.it.r].c,13);toca('item',c);if(aba=='itens'&&!dlg.open)rp()}
- if(e.k=='garrafa'){sopra('Garrafa!',W/2,H*.45,'#bdf0ee',20);toca('garrafa',c)}
+ if(e.k=='garrafa'){diz('Você ganhou uma garrafa.');sopra('Garrafa!',W/2,H*.45,'#bdf0ee',20);toca('garrafa',c)}
  if(e.k=='aviso'&&aba=='poco'&&!dlg.open)rp();
  if(e.k=='aviso')sopra(e.s,W/2,H*.35,'#fff',18);
- if(e.k=='perdeu'){sopra(e.ch?'O guardião segurou':'Recuar!',W/2,H*.45,'#fff',18);toca('perdeu',c)}
+ if(e.k=='perdeu'){diz(e.ch?'O guardião venceu. A equipe recuou.':'A equipe recuou uma braça.');sopra(e.ch?'O guardião segurou':'Recuar!',W/2,H*.45,'#fff',18);toca('perdeu',c)}
  if(e.k=='desceu'){toca('desceu',c);if(aba=='mapa'&&!dlg.open)rp()}}R.ev.length=0}
 function passo(){const n=performance.now();let dt=(n-ult)/1000;ult=n;const p=(Date.now()-S.t)/1000;
  if(dt>20||p>60&&salvo){volta(Math.max(dt,p));salva();up();return}
@@ -201,7 +209,7 @@ function comeca(d){
  let o=null;try{o=conserta(JSON.parse(localStorage.getItem(KEY)))}catch{}
  const h=conserta(d?.S);if(h&&(!o||h.t>=o.t))o=h;S=o||novo();R=rodada(S);
  if(o){const s=(Date.now()-S.t)/1000;if(s>10)volta(s)}
- mede();rp();salva();ult=performance.now();setInterval(passo,100);requestAnimationFrame(quadro);
+ mede();rp();salva();if(!aceite||location.hash=='#cookies')$('aviso').hidden=false;ult=performance.now();setInterval(passo,100);requestAnimationFrame(quadro);
  addEventListener('pagehide',salva);document.addEventListener('visibilitychange',()=>{if(document.hidden)salva()});
  window.claude?.hot?.snapshot?.(()=>{salva();return{S}});
 }

@@ -35,3 +35,12 @@ Códigos dos personagens: `dita`, `caco`, `nono`, `bento`, `irma`, `zuza`, `vaz`
 ## Ajustar o ritmo
 
 Em `js/motor.js`: `vidaB` (vida das criaturas), `atkB` (dano delas), `premio` (conchas) e `custoN` (preço dos reforços).
+
+## Segurança e privacidade
+
+- O jogo não tem servidor, login, pagamento nem banco de dados. Todo o progresso fica no navegador de quem joga.
+- Por isso o progresso pode ser alterado por quem joga, e **nada nele pode valer dinheiro ou contar para ranking** enquanto não houver servidor.
+- A CSP do `index.html` só deixa rodar os arquivos do próprio site e bloqueia qualquer envio de dados.
+- Save colado passa por `conserta()`, em `js/motor.js`, que refaz o save campo por campo.
+- O progresso só é guardado depois do aceite no aviso de cookies.
+- Nunca coloque chaves, senhas ou documentos pessoais neste repositório: ele é público.

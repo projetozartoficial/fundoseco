@@ -141,6 +141,7 @@ function mare(S){const g=salDe(S.max);if(!g)return 0;S.sal+=g;S.mares++;S.concha
 function conserta(o){ // aceita só save válido
  const b=novo();if(!o||typeof o!='object'||o.v!==1)return null;const n=(x,d=0,mx=1e300)=>Number.isFinite(x)&&x>=0?Math.min(x,mx):d;
  for(const k of['conchas','ferro','garrafas','sal','kills','preso','mares','pity','abertas','lidas','t'])b[k]=n(o[k],b[k]);
+ for(const k of['ferro','garrafas','sal','kills','mares','pity','abertas','lidas'])b[k]=Math.floor(b[k]);
  for(const k of['braca','max','rec'])b[k]=Math.max(1,Math.floor(n(o[k],1,3000)));b.max=Math.max(b.max,b.braca);b.rec=Math.max(b.rec,b.max);
  b.her={};for(const h of HER){const q=Math.floor(n(o.her?.[h.id],0,1e6));if(q)b.her[h.id]=q}if(!Object.keys(b.her).length)b.her={dita:1,caco:1};
  const u=new Set;b.corda=[0,1,2,3,4].map(i=>{const h=o.corda?.[i];return typeof h=='string'&&Object.hasOwn(b.her,h)&&!u.has(h)?(u.add(h),h):null});if(!u.size)b.corda[0]=Object.keys(b.her)[0];

@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071d22">
+<meta name="theme-color" content="#060a22">
 <meta name="description" content="Fundo Seco, da Zart Jogos: idle RPG gratuito em pixel art. O mar foi embora e uma equipe amarrada na mesma corda desce para descobrir para onde.">
 <meta property="og:title" content="Fundo Seco, da Zart Jogos">
 <meta property="og:description" content="O mar foi embora. Amarre a sua equipe na corda e desça.">
@@ -21,7 +21,7 @@
 <a class="pula" href="#aba">Pular para o painel</a>
 <div id="jogo">
   <header>
-    <h1>Fundo Seco</h1>
+    <div id="marca"><p class="zart"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M9 41V15l12 10L32 6l11 19 12-10v26Z" fill="currentColor"/><path d="M9 43h46v6H9z" fill="currentColor"/><circle cx="9" cy="13" r="4" fill="currentColor"/><circle cx="32" cy="4.5" r="4" fill="currentColor"/><circle cx="55" cy="13" r="4" fill="currentColor"/></svg><b>ZART</b> Jogos</p><h1>Fundo Seco</h1></div>
     <div id="bolsa"></div>
     <div id="atalhos"></div>
   </header>
@@ -35,14 +35,17 @@
     </section></div>
     <section id="time" aria-label="Equipe"></section>
     <section id="painel">
-      <div id="subs" role="tablist" aria-label="Telas"></div>
+      <nav id="subs" aria-label="Telas deste menu"></nav>
       <div id="aba" tabindex="-1"></div>
-      <footer>Fundo Seco, da Zart Jogos, um projeto do Grupo Zart.
-        <a href="legal.html#privacidade">Privacidade</a> <a href="legal.html#termos">Termos</a> <a href="legal.html#reembolso">Reembolso</a> <a href="legal.html#cookies">Cookies</a></footer>
+      <footer><p>Um projeto do Grupo Zart. Responsável: wasmorf. Contato: <a href="mailto:projetozart@gmail.com">projetozart@gmail.com</a></p>
+        <a href="legal.html#privacidade">Privacidade</a> <a href="legal.html#termos">Termos</a> <a href="legal.html#reembolso">Reembolso</a> <a href="legal.html#cookies">Cookies</a> <a href="legal.html#sobre">Sobre o Grupo Zart</a> <button id="ck-abre">Preferências de cookies</button></footer>
     </section>
   </main>
   <nav id="menu" aria-label="Menu principal"></nav>
 </div>
+<section id="aviso" aria-labelledby="ck-t" hidden><div><h2 id="ck-t">Cookies e privacidade</h2>
+<p>O jogo não usa rastreamento nem anúncios. Ele só guarda o seu progresso neste aparelho, se você deixar. Se recusar, dá para jogar igual, mas o progresso some ao fechar a página. <a href="legal.html#privacidade">Política de Privacidade</a></p></div>
+<div class="bots"><button class="b" id="ck-sim">Aceitar</button><button class="b" id="ck-nao">Recusar</button></div></section>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="fala" class="sr" role="status"></div>
 <script src="js/motor.js"></script>
