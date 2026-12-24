@@ -11,26 +11,20 @@ index.html        página do jogo
 legal.html        privacidade, termos, reembolso e cookies
 css/estilo.css    aparência
 js/motor.js       regras: personagens, itens, chances, preços, luta
-js/desenho.js     arte em código, convertida em pixel art
+js/desenho.js     carrega a arte e desenha o que ainda não tem arte
 js/som.js         efeitos sonoros gerados na hora
 js/tela.js        interface, cena da luta e salvamento
-img/sprites/      sprites em PNG (opcional)
-fonts/            Jersey 15, Roboto Condensed e Zilla Slab, com as licenças
+img/              cenários, figuras, retratos e ícones
+fonts/            Source Sans 3 e Zilla Slab, com as licenças
 ```
 
-## Trocar um personagem por sprite em PNG
+## Incluir ou trocar um personagem
 
-1. Desenhe virado para a **direita**, com fundo transparente e quadros de 48 a 56 px de altura lado a lado.
-2. Salve em `img/sprites/` como `dita-parado.png`, `dita-andar.png` e `dita-ataque.png`.
-3. Em `js/desenho.js`, preencha `SPRITES` com [quadros, largura do quadro]:
+1. Corpo inteiro virado para a **direita**, fundo transparente, cerca de 180 px de altura: `img/figuras/ID.webp`.
+2. Rosto: `img/arte/ID-rosto.webp`. Arte grande, se houver: `img/arte/ID.webp`, listada em `CORPO`.
+3. Inclua o ID em `FIGURAS`, em `js/desenho.js`, e marque `arte:1` no personagem, em `js/motor.js`.
 
-```js
-const SPRITES={dita:{parado:[2,32],andar:[3,32],ataque:[4,64]}};
-```
-
-Quem não estiver na lista continua com o desenho feito em código.
-
-Códigos dos personagens: `dita`, `caco`, `nono`, `bento`, `irma`, `zuza`, `vaz`, `quit`, `olavo`, `maite`, `miuda`, `tome`, `onda`.
+Quem não tem `arte:1` usa o desenho feito em código.
 
 ## Ajustar o ritmo
 

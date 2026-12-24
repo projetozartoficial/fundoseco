@@ -17,41 +17,48 @@ const NOMES={conchas:'conchas',ferro:'ferro velho',garrafas:'garrafas',sal:'sal'
 const qtd=(k,n)=>k=='garrafas'?`${f(n)} ${n==1?'garrafa':'garrafas'}`:k=='ovas'?`${f(n)} ${n==1?'ova':'ovas'}`:k=='ferro'?`${f(n)} de ferro`:`${f(n)} ${NOMES[k]}`;
 
 // ---------- cena ----------
-const cv=$('cv'),cena=$('cena'),g0=cv.getContext('2d');let bf=telaDe(320,180),kx=2,W=320,H=180;
-const mede=()=>{const r=cena.getBoundingClientRect(),q=Math.min(3,(pip||window).devicePixelRatio||1);if(!r.width||!r.height)return;const w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
- kx=Math.max(1,Math.round(h/(r.height<260?105:175)));if(w/kx<270)kx=Math.max(1,Math.floor(w/270));W=Math.ceil(w/kx);H=Math.ceil(h/kx);if(bf.width!=W||bf.height!=H)bf=telaDe(W,H)};
+const cv=$('cv'),cena=$('cena'),g0=cv.getContext('2d');let kx=1,W=1500,H=AC,sc=1,py=0,densa=1;
+const mede=()=>{const r=cena.getBoundingClientRect(),q=Math.min(2,(pip||window).devicePixelRatio||1);if(!r.width||!r.height)return;const w=Math.round(r.width*q),h=Math.round(r.height*q);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ // medidas em pontos da arte: a faixa baixa mostra só o miolo do cenário
+ const faixa=r.height<260;H=faixa?300:AC;kx=h/H;W=w/kx;if(W<600){kx=w/600;W=600;H=h/kx}
+ if(!faixa&&W>1900){kx=w/1900;W=1900;H=h/kx}
+ sc=W>1150?1:Math.max(.56,W/1200);if(faixa&&W>1150)sc=.95;py=faixa?H-AC+52:H-AC};
 const ro=new ResizeObserver(mede);ro.observe(cena);
 let rol=0,tt=0,flut=[],parts=[],anim=[0,0,0,0,0],dor=0,treme=0;
-const vao=()=>Math.min(38,W*.095),frente=()=>Math.round(W>420?W*.46:W*.5),posX=i=>Math.round(frente()-i*vao()),posE=()=>frente()+(W>420?96:66);
-const solta=(x,y,c,n,v=50)=>{if(calmo())return;for(let i=0;i<n&&parts.length<120;i++){const a=Math.random()*6.3;parts.push({x,y,vx:Math.cos(a)*v*Math.random(),vy:Math.sin(a)*v*Math.random()-30,t:.5+Math.random()*.3,c})}};
-const sopra=(t,x,y,c,s=12)=>{if(flut.length<22)flut.push({t,x:x+Math.random()*16-8,y,c,s,v:1})};
+const vao=()=>Math.min(126,W*.098),frente=()=>W>1150?W*.43:W*.5,posX=i=>frente()-i*vao(),posE=()=>W>1150?W*.645:W*.68,base=()=>py+PE,U=()=>3.1*sc;
+const solta=(x,y,c,n,v=50)=>{if(calmo())return;for(let i=0;i<n&&parts.length<120;i++){const a=Math.random()*6.3;parts.push({x,y,vx:Math.cos(a)*v*3*Math.random(),vy:Math.sin(a)*v*3*Math.random()-90,t:.5+Math.random()*.3,c})}};
+const sopra=(t,x,y,c,s=12)=>{if(flut.length<22)flut.push({t,x:x+Math.random()*40-20,y,c,s,v:1})};
+const claro=k=>IMG[k]&&branco('b'+k,IMG[k]);
 function desenha(dt){
- const g=bf.getContext('2d'),M=R.modo,z=M?ZON[M.k=='poco'?3:1]:zona(S.braca),anda=R.anda>0,gh=chaoAlt(H),ch=H-gh+Math.round((gh-36)*.55);tt+=dt;if(anda)rol+=dt*70;
- cenario(g,W,H,z,rol,calmo()?0:tt);
- const sombra=(x,w)=>{g.fillStyle='#0003';g.fillRect(Math.round(x-w/2),ch+10,w,3)},poe=(s,x,ox,oy)=>g.drawImage(s,Math.round(x-ox),Math.round(ch+12-oy));
- // filhote
- let ultimo=0;S.corda.forEach((h,i)=>{if(h)ultimo=i});
- if(S.segue>=0){const x=posX(ultimo)-vao()*.8,m=spriteMonstro(S.segue,false,calmo()?0:Math.floor(tt*8)%6).s;sombra(x,14);g.save();g.translate(Math.round(x),ch+12);g.scale(-.5,.5);g.imageSmoothingEnabled=false;g.drawImage(m,-32,-58);g.restore()}
- // corda
- let ant=null;for(let i=0;i<5;i++)if(S.corda[i]){const x=posX(i);if(ant){g.fillStyle=R.C.on[i]||R.C.on[ant.i]?'#ffe14d':'#d9a05b';for(let q=0;q<=ant.x-x;q++){const t=q/(ant.x-x);g.fillRect(x+q,Math.round(ch-5+Math.sin(t*Math.PI)*7),1,2)}}ant={x,i}}
- for(let i=4;i>=0;i--){const h=S.corda[i];if(!h)continue;const x=posX(i),morto=R.hp[i]<=0;anim[i]=Math.max(0,anim[i]-dt*4);sombra(x,22);
-  const q=anim[i]>0?spritePessoa(h,'ataque',Math.floor((1-anim[i])*3)):anda&&!calmo()?spritePessoa(h,'andar',Math.floor(tt*9+i)%4):spritePessoa(h,'parado',Math.floor(tt*2+i*.5)%2);
-  const dy=!anda&&!calmo()&&Math.floor(tt*2+i*.5)%2?1:0;
-  if(morto){g.save();g.globalAlpha=.6;g.translate(x-14,ch+6);g.rotate(-Math.PI/2);g.drawImage(q.s,-28,-40);g.restore()}
-  else{poe(q.s,x+(anim[i]>.4?3:0),28,58-dy);g.fillStyle='#071d22';g.fillRect(x-12,ch+17,24,4);g.fillStyle='#f4a98a';g.fillRect(x-11,ch+18,Math.round(22*Math.min(1,R.hp[i]/R.C.s[i].v)),2)}}
- if(R.esc>0){g.strokeStyle='#5fc9d8';g.globalAlpha=.8;g.beginPath();g.ellipse(posX(0),ch-10,18,26,0,0,7);g.stroke();g.globalAlpha=1}
- // criaturas: a da vez e as que esperam
- const vem=Math.max(0,R.anda)*70,ex=posE()+vem,b=R.en.ch,qf=calmo()?0:Math.floor(tt*8)%6;dor=Math.max(0,dor-dt*6);
- R.prox.forEach((k,i)=>{const x=ex+42*(i+1);sombra(x,26);poe(spriteMonstro(k,false,(qf+i*2)%6).s,x,32,58)});
- const m=spriteMonstro(R.en.k,b,qf);sombra(ex,b?64:28);const im=dor>.5?branco(m.k,m.s):m.s;b?poe(im,ex+dor*3,75,134):poe(im,ex+dor*3,32,58);
- if(!b){g.fillStyle='#071d22';g.fillRect(Math.round(ex-13),ch+17,26,4);g.fillStyle='#ecf24d';g.fillRect(Math.round(ex-12),ch+18,Math.round(24*Math.max(0,R.en.v/R.en.max)),2)}
- if(R.ator>0)for(let i=0;i<3;i++){g.fillStyle='#ecf24d';g.fillRect(Math.round(ex+Math.cos(tt*5+i*2.1)*14),Math.round(ch-(b?86:42)+Math.sin(tt*5+i*2.1)*4),3,3)}
- frenteCena(g,W,H,z,rol);
- parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.vy+=160*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),2,2)}
- // amplia sem borrar
- treme=Math.max(0,treme-dt*5);const tx=S.cfg.tremor&&!calmo()?Math.round(Math.sin(tt*70)*treme*2)*kx:0;
- g0.setTransform(1,0,0,1,0,0);g0.imageSmoothingEnabled=false;g0.drawImage(bf,tx,cv.height-H*kx,W*kx,H*kx);
- flut=flut.filter(q=>(q.v-=dt)>0);if(S.cfg.num){g0.textAlign='center';g0.lineJoin='round';for(const q of flut){g0.globalAlpha=Math.min(1,q.v*2.5);g0.font=`${Math.round(q.s*1.2)*kx}px Jersey,sans-serif`;g0.lineWidth=3*kx;g0.strokeStyle='#071d22';const y=cv.height-H*kx+(q.y-(1-q.v)*22)*kx;g0.strokeText(q.t,q.x*kx,y);g0.fillStyle=q.c;g0.fillText(q.t,q.x*kx,y)}}g0.globalAlpha=1;
+ const g=g0,M=R.modo,z=M?ZON[M.k=='poco'?3:1]:zona(S.braca),anda=R.anda>0,q=calmo()?0:tt,B=base();tt+=dt;if(anda&&!calmo())rol+=dt*150;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#141c52';g.fillRect(0,0,cv.width,cv.height);
+ treme=Math.max(0,treme-dt*5);const tr=S.cfg.tremor&&!calmo()?Math.sin(tt*70)*treme*5:0;
+ // cenário: a arte repete espelhada, então o caminho nunca acaba
+ const c=chapa(z,kx);if(c){const o=rol+(LC-W)/2;let n=Math.floor(o/LC),x=n*LC-o;for(;x<W;x+=LC,n++){const px=Math.round((x+tr)*kx),y=Math.round(py*kx);if(((n%2)+2)%2){g.setTransform(-1,0,0,1,px+c.width+1,y);g.drawImage(c,0,0,c.width+2,c.height)}else{g.setTransform(1,0,0,1,px,y);g.drawImage(c,0,0,c.width+1,c.height)}}}
+ g.setTransform(kx,0,0,kx,tr*kx,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const sombra=(x,w)=>{g.fillStyle='#1a123a55';g.beginPath();g.ellipse(x,B-3*sc,w*sc,8*sc,0,0,7);g.fill()};
+ // desenha uma figura apoiada no chão
+ const poe=(im,x,e,{gira=0,sobe=0,esp=1,est=1}={})=>{if(!im)return;const w=im.width*e,h=im.height*e;g.save();g.translate(x,B-sobe);g.rotate(gira);g.scale(esp,est);g.drawImage(im,-w/2,-h,w,h);g.restore()};
+ let ultimo=0;S.corda.forEach((h,i)=>{if(h)ultimo=i});const cx=posX(ultimo)-vao()*1.02,tem=S.segue>=0;
+ // corda, atrás das pessoas
+ const pontos=S.corda.map((h,i)=>h&&{x:posX(i),y:B-78*sc,on:R.C.on[i]}).filter(Boolean);if(tem)pontos.push({x:cx+(S.segue?10:26)*sc,y:B-(S.segue?40:62)*sc,on:0});
+ for(let i=1;i<pontos.length;i++){const a=pontos[i-1],b=pontos[i],faz=(cor,w,tra)=>{g.strokeStyle=cor;g.lineWidth=w*sc;g.setLineDash(tra);g.lineCap=tra.length?'butt':'round';g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+30*sc,b.x,b.y);g.stroke()};faz('#24140f',11,[]);faz(a.on||b.on?'#eda63a':'#94632f',6.5,[]);faz(a.on||b.on?'#ffe08a':'#c08a4c',2.6,[7*sc,6*sc]);g.setLineDash([])}
+ if(tem){const f=FILFIG[S.segue],im=IMG[f];sombra(cx,S.segue?30:36);poe(im,cx,S.segue?sc*.42:sc,{sobe:anda?Math.abs(Math.sin(q*11))*7*sc:0,esp:S.segue==1?-1:1})}
+ for(let i=4;i>=0;i--){const h=S.corda[i];if(!h)continue;const x=posX(i),morto=R.hp[i]<=0,p=HID[h],im=p.arte?IMG[h]:spritePessoa(h,anim[i]>0?'ataque':anda?'andar':'parado',anda?Math.floor(q*9+i)%4:anim[i]>0?Math.floor((1-anim[i])*3):0).s;anim[i]=Math.max(0,anim[i]-dt*4);sombra(x,46);
+  const e=p.arte?sc:sc*3.3,a=anim[i],op=morto?{gira:-1.45,sobe:18*sc}:{sobe:anda?Math.abs(Math.sin(q*10+i))*6*sc:0,gira:anda?Math.sin(q*10+i)*.03:a*.09,est:anda?1:1+Math.sin(q*2.6+i*.9)*.008};
+  g.globalAlpha=morto?.6:1;if(!p.arte)g.imageSmoothingEnabled=false;
+  if(p.arte)poe(im,x+Math.sin(a*Math.PI)*26*sc+(h=='teo'&&!morto?22*sc:0),e,op);else if(im){g.save();g.translate(x+Math.sin(a*Math.PI)*26*sc,B-op.sobe);g.rotate(op.gira);g.drawImage(im,-28*e,-58*e,64*e,64*e);g.restore()}
+  g.globalAlpha=1;g.imageSmoothingEnabled=true}
+ if(R.esc>0){g.strokeStyle='#7fd0ff';g.lineWidth=4*sc;g.globalAlpha=.75;g.beginPath();g.ellipse(posX(0),B-88*sc,72*sc,102*sc,0,0,7);g.stroke();g.fillStyle='#4fa8ff22';g.fill();g.globalAlpha=1}
+ // criaturas
+ const ex=posE()+Math.max(0,R.anda)*200,b=R.en.ch;dor=Math.max(0,dor-dt*6);
+ const barra=(x,h,v)=>{const w=76*sc,y=B-h-20*sc;g.fillStyle='#120a1c';g.fillRect(x-w/2-3,y-3,w+6,9*sc+6);g.fillStyle='#4a1420';g.fillRect(x-w/2,y,w,9*sc);g.fillStyle='#e0263d';g.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,v)),9*sc)};
+ const criatura=(f,x,e,v,i,golpe)=>{const im=IMG[f];if(!im)return;sombra(x,im.width*.42*e/sc);const op={est:1+Math.sin(q*3.4+i*1.7)*.022,esp:1-Math.sin(q*3.4+i*1.7)*.014,sobe:R.anda>0?Math.abs(Math.sin(q*9+i))*5*sc:0};poe(im,x,e,op);if(golpe){g.globalAlpha=.38;poe(claro(f),x,e,op);g.globalAlpha=1}if(v!=null)barra(x,im.height*e,v)};
+ [...R.prox.keys()].reverse().forEach(i=>criatura(MON[R.prox[i]],ex+(i+1)*204*sc,sc*.94,1,i+1));
+ criatura((b?BOS:MON)[R.en.k],ex+dor*10*sc,sc*(b?1.75:1),R.en.v/R.en.max,0,dor>.55);
+ if(R.ator>0)for(let i=0;i<3;i++){g.fillStyle='#ffe14d';g.beginPath();g.arc(ex+Math.cos(tt*5+i*2.1)*46*sc,B-(b?290:172)*sc+Math.sin(tt*5+i*2.1)*12*sc,6*sc,0,7);g.fill()}
+ parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.vy+=480*dt;p.x+=p.vx*dt*sc;p.y+=p.vy*dt*sc;g.fillStyle=p.c;g.fillRect(p.x,p.y,6*sc,6*sc)}
+ flut=flut.filter(q=>(q.v-=dt)>0);if(S.cfg.num){g.textAlign='center';g.lineJoin='round';for(const q of flut){g.globalAlpha=Math.min(1,q.v*2.5);const s=q.s*2.35*Math.sqrt(sc)*(H<400?.8:1);g.font=`800 ${s}px Fonte,sans-serif`;g.lineWidth=s*.24;g.strokeStyle='#150d24';const y=q.y-(1-q.v)*66*sc;g.strokeText(q.t,q.x,y);g.fillStyle=q.c;g.fillText(q.t,q.x,y)}}g.globalAlpha=1;
 }
 
 // ---------- telas ----------
@@ -60,7 +67,7 @@ const MOEDAS=['conchas','ferro','garrafas','sal'];
 $('bolsa').innerHTML=MOEDAS.map(k=>`<div class="q" title="${NOMES[k]}">${ico(k)}<span id="m-${k}">0</span><span class="sr">${NOMES[k]}</span></div>`).join('');
 $('atalhos').innerHTML=`<button class="q" data-a="barra" aria-label="Modo barra">${ico('barra')}<span>Modo barra</span></button><button class="q" data-a="ajustes" aria-label="Ajustes">${ico('ajustes')}<span>Ajustes</span></button>`;
 $('menu').innerHTML=Object.entries(MENU).map(([k,[n]])=>`<button data-menu="${k}" id="n-${k}">${ico(k)}${n}</button>`).join('');
-$('pips').innerHTML='<i></i>'.repeat(8);$('passos10').innerHTML='<i></i>'.repeat(10);document.documentElement.style.setProperty('--corda',`url(${corda()})`);
+$('pips').innerHTML='<i></i>'.repeat(8);$('passos10').innerHTML='<i></i>'.repeat(10);
 const curto=id=>({vaz:'Vazante',irma:'Lastro',onda:'Onda'})[id]||HID[id].n.split(' ')[0];
 function mostraAviso(){$('aviso').hidden=false;$('aviso').querySelector('button').focus()}
 function escolhe(v){aceite=v;try{localStorage.setItem(CK,v);if(v=='rejected')localStorage.removeItem(KEY)}catch{}$('aviso').hidden=true;salva();diz(v=='accepted'?'Escolha salva: o progresso fica neste aparelho.':'Escolha salva: jogando sem guardar o progresso.');$('menu').querySelector('button').focus()}
@@ -79,13 +86,13 @@ corda:()=>`<div class="cab"><div><h2>A corda</h2><p class="no">${sel<0?'A ordem 
 ${S.corda.map((h,i)=>{const H=h&&HID[h];return`<div class="linha"><button class="ret ${sel==i?'sel':''}" data-a="slot" data-i="${i}" aria-label="Trecho ${i+1}, ${H?H.n:'vazio'}">${H?imgR(h):'<span class="px" style="width:52px;height:52px;background:var(--alto)"></span>'}</button><div>${H?`<h3>${H.n}${estr(h)}</h3><p class="no ${R.C.on[i]?'on':''}">${H.tx}</p><small data-u="st${i}"></small><br><small><b>${HAB[h][0]}</b>, a cada ${HAB[h][3]} s: ${HTX[HAB[h][1]](HAB[h][2])}</small>`:`<h3>Trecho vazio</h3><p class="no">${i?'Falta gente para amarrar aqui.':'Quem fica na frente apanha primeiro.'}</p>`}</div><button class="b compra" data-a="niv" data-i="${i}" data-u="nv${i}" ${H?'':'disabled'}></button></div>`}).join('')}
 ${sel>=0&&S.corda[sel]&&todos(S.corda).length>1?'<div class="bots"><button class="b2" data-a="tira">Tirar da corda</button></div>':''}
 <h2 class="sec">Acampamento</h2>${livres(S).length?`<div class="grade">${livres(S).map(h=>gente(h,'poe')).join('')}</div>`:'<p class="no">Ninguém livre agora. Gente nova chega pelas garrafas.</p>'}`,
-filhotes:()=>`<div class="cab"><div><h2>Filhotes</h2><p class="no">Um acompanha a corda por vez. Ovas vêm do Poço, a cada 3 andares, das expedições e do login.</p></div><button class="b" data-a="choca" data-u="ov"></button></div><div class="grade">${FIL.map((q,k)=>S.fil[k]?`<button class="peca ${S.segue==k?'sel':''}" data-a="segue" data-k="${k}">${imgM(k)}<b>${q.n}</b><small>+${pct(bonF(S,k))} ${q.tx}</small><small class="uso">${S.segue==k?'Na trilha':'Toque para levar'}</small></button>`:`<div class="peca falta"><b>Não nasceu</b><small>+${pct(q.b)} ${q.tx}</small></div>`).join('')}</div>`,
+filhotes:()=>`<div class="cab"><div><h2>Filhotes</h2><p class="no">Um acompanha a corda por vez. Ovas vêm do Poço, a cada 3 andares, das expedições e do login.</p></div><button class="b" data-a="choca" data-u="ov"></button></div><div class="grade">${FIL.map((q,k)=>S.fil[k]?`<button class="peca ${S.segue==k?'sel':''}" data-a="segue" data-k="${k}">${imgF(k)}<b>${q.n}</b><small>+${pct(bonF(S,k))} ${q.tx}</small><small class="uso">${S.segue==k?'Na trilha':'Toque para levar'}</small></button>`:`<div class="peca falta"><b>Não nasceu</b><small>+${pct(q.b)} ${q.tx}</small></div>`).join('')}</div>`,
 itens:()=>{const l=S.itens.filter(i=>!filtro||i.s==filtro).sort({raro:(a,b)=>b.r-a.r||valor(b)-valor(a),forte:(a,b)=>valor(b)-valor(a),novo:(a,b)=>b.i-a.i}[ordem]);let s=S.itens.find(i=>i.i==itSel);if(!s||(filtro&&s.s!=filtro)){s=l[0];itSel=s?s.i:0}
 return`<h2 class="sr">Mochila</h2><div class="filtros"><b class="conta">${ico('mochila')}${S.itens.length} / ${MOCHILA}</b>${[['','Tudo'],...Object.keys(SLO).map(k=>[k,SLO[k].n])].map(([k,n])=>`<button class="ft" data-a="filtra" data-k="${k}" aria-pressed="${k==filtro}">${k?ico(k):''}${n}</button>`).join('')}<select id="ordem" aria-label="Ordenar itens">${[['raro','Mais raro'],['forte','Mais forte'],['novo','Mais novo']].map(([k,n])=>`<option value="${k}" ${k==ordem?'selected':''}>${n}</option>`).join('')}</select></div>
 <div class="bots" style="margin:0 0 12px"><button class="b" data-a="melhor">Equipar os melhores</button><button class="b2" data-a="limpa">${ico('lixo')}Desmanchar Raso</button></div>
 <div class="bolsao"><div class="slots">${l.map(it=>{const u=HER.find(h=>S.eq[h.id]?.[it.s]==it.i);return`<button class="slot" style="--c:${RAR[it.r].c}" data-a="item" data-i="${it.i}" aria-pressed="${largo()&&it.i==itSel}" aria-label="${SLO[it.s].nm[it.r]}${it.p?' +'+it.p:''}, ${RAR[it.r].n}, +${valor(it)}% de ${SLO[it.s].tx}${u?', com '+u.n:''}">${imgI(it.s,it.r)}${it.p?`<span>+${it.p}</span>`:''}${u?'<em></em>':''}</button>`}).join('')||'<p class="no">Nada aqui ainda. Criaturas soltam itens de vez em quando e guardiões sempre soltam um.</p>'}</div>${s?`<aside class="det">${ficha(s)}</aside>`:''}</div>`},
-oficina:()=>`<h2>Oficina</h2><p class="no">Melhora a corda inteira e continua valendo quando a maré volta.</p>${Object.entries(GEAR).map(([k,G])=>`<div class="linha">${ico({arpao:'arma',traje:'traje',lampiao:'conchas'}[k],k=='lampiao'?'':'#f4a98a')}<div><h3>${G.n}, nível ${S.gear[k]}</h3><p class="no">+${pct(S.gear[k]*G.p)} ${G.tx}. Próximo: +${pct((S.gear[k]+1)*G.p)}</p></div><button class="b compra" data-a="gear" data-k="${k}" data-u="g-${k}"></button></div>`).join('')}
-<h2 class="sec">Fundir</h2><p class="no">Quatro itens soltos viram um da raridade de cima, sem chance de falhar. Itens em uso ou melhorados não entram.</p>${[0,1,2].map(q=>{const n=soltos(S,q).length;return`<div class="linha">${ico('amuleto',RAR[q+1].c)}<div><h3>4 ${RAR[q].n} por 1 ${RAR[q+1].n}</h3><p class="no">Você tem ${n} ${n==1?'solto':'soltos'}</p></div><button class="b compra" data-a="funde" data-r="${q}" data-u="f-${q}"></button></div>`}).join('')}`,
+oficina:()=>`<h2>Oficina</h2><p class="no">Melhora a corda inteira e continua valendo quando a maré volta.</p>${Object.entries(GEAR).map(([k,G])=>`<div class="linha">${ico({arpao:'arma',traje:'traje',lampiao:'conchas'}[k])}<div><h3>${G.n}, nível ${S.gear[k]}</h3><p class="no">+${pct(S.gear[k]*G.p)} ${G.tx}. Próximo: +${pct((S.gear[k]+1)*G.p)}</p></div><button class="b compra" data-a="gear" data-k="${k}" data-u="g-${k}"></button></div>`).join('')}
+<h2 class="sec">Fundir</h2><p class="no">Quatro itens soltos viram um da raridade de cima, sem chance de falhar. Itens em uso ou melhorados não entram.</p>${[0,1,2].map(q=>{const n=soltos(S,q).length;return`<div class="linha">${imgI(['arma','traje','amuleto'][q],q+1)}<div><h3>4 ${RAR[q].n} por 1 ${RAR[q+1].n}</h3><p class="no">Você tem ${n} ${n==1?'solto':'soltos'}</p></div><button class="b compra" data-a="funde" data-r="${q}" data-u="f-${q}"></button></div>`}).join('')}`,
 mapa:()=>{const b=trecho??Math.floor((S.braca-1)/10),z=zona(b*10+1);return`<div class="cab"><div><h2>${z.n}</h2><p class="no">Braças ${b*10+1} a ${b*10+10}. ${S.fica?`Parado juntando na braça ${S.fica}.`:'Descendo sozinho. Toque numa braça para ficar juntando nela.'}</p></div><div class="bots"><button class="b2" data-a="mapa" data-n="-1" ${b?'':'disabled'}>Subir</button><button class="b2" data-a="mapa" data-n="1" ${(b+1)*10+1<=S.max?'':'disabled'}>Descer</button></div></div>
 <div class="passos">${Array.from({length:10},(_,i)=>{const d=b*10+i+1;return`<button data-a="vai" data-d="${d}" class="${d==S.braca?'aqui':''}" ${d<=S.max&&i<9?'':'disabled'} aria-label="${i==9?'Guardião da braça':'Braça'} ${d}">${d}</button>`}).join('')}</div>
 <div class="linha">${imgM(b%5,true)}<div><h3>${CHE[b%5]}</h3><p class="no">Guardião da braça ${b*10+10}. Vencer dá garrafas, ferro e um item.</p></div>${S.fica?'<button class="b" data-a="front">Voltar a descer</button>':''}</div>`},
@@ -112,7 +119,7 @@ function rp(){const foco=marca(document.activeElement);redesenha();if(foco){cons
 function redesenha(){recalc(S,R);const G=MENU[menu][1];
  $('dica').textContent=DICA[aba];$('subs').innerHTML=G.map(([k,n])=>`<button id="t-${k}" data-aba="${k}" aria-current="${k==aba}">${ico(AI[k])}<span>${n}</span></button>`).join('');
  $('aba').innerHTML=VER[aba]();$('painel').hidden=!aberto;$('jogo').classList.toggle('aberto',aberto);document.querySelectorAll('#menu button').forEach(b=>b.setAttribute('aria-expanded',aberto&&b.dataset.menu==menu));
- $('time').innerHTML=S.corda.map((h,i)=>h?`<button class="carta ${sel==i?'sel':''}" style="--c:${RAR[HID[h].r].c}" data-a="slot" data-i="${i}" data-c="${i}" aria-label="${HID[h].n}, trecho ${i+1}">${imgR(h)}<span><b>${curto(h)}</b><small class="rar">${RAR[HID[h].r].n}</small><small>Nv. <span data-c1></span></small><small class="pod">${ico('aventura')}<span class="sr">Poder </span><span data-c2></span></small></span><span class="barras">${ico('vida')}<u><i data-c3></i><span data-c5></span></u>${ico('raio')}<u class="h"><i data-c4></i><span data-c6></span></u></span></button>`:`<button class="carta vaga" data-a="slot" data-i="${i}">Trecho vazio</button>`).join('')+(S.segue>=0?`<button class="carta bicho" data-a="bicho">${imgM(S.segue)}<span><b>${FIL[S.segue].n}</b><small class="rar">Filhote</small><small>+${pct(bonF(S,S.segue))} ${FIL[S.segue].tx}</small></span></button>`:'<button class="carta vaga bicho" data-a="bicho">Sem filhote</button>');up()}
+ $('time').innerHTML=S.corda.map((h,i)=>h?`<button class="carta ${sel==i?'sel':''}" style="--c:${RAR[HID[h].r].c}" data-a="slot" data-i="${i}" data-c="${i}" aria-label="${HID[h].n}, trecho ${i+1}">${imgR(h)}<span><b>${curto(h)}</b><small class="rar">${RAR[HID[h].r].n}</small><small>Nv. <span data-c1></span></small><small class="pod">${ico('poder')}<span class="sr">Poder </span><span data-c2></span></small></span><span class="barras">${ico('vida')}<u><i data-c3></i><span data-c5></span></u>${ico('raio')}<u class="h"><i data-c4></i><span data-c6></span></u></span></button>`:`<button class="carta vaga" data-a="slot" data-i="${i}">Trecho vazio</button>`).join('')+(S.segue>=0?`<button class="carta bicho" data-a="bicho">${imgF(S.segue)}<span><b>${FIL[S.segue].n}</b><small class="rar">Filhote</small><small>+${pct(bonF(S,S.segue))} ${FIL[S.segue].tx}</small></span></button>`:'<button class="carta vaga bicho" data-a="bicho">Sem filhote</button>');up()}
 const u=(k,r=document)=>r.querySelector(`[data-u="${k}"]`);
 const compra=(k,ok,h)=>{const b=u(k);if(!b)return;if(b.dataset.h!=h){b.innerHTML=h;b.dataset.h=h}if(b.disabled==ok)b.disabled=!ok};
 const E$={},el=i=>E$[i]??=$(i),tx=(i,s)=>{const e=el(i);if(e.textContent!=s)e.textContent=s};
@@ -123,7 +130,7 @@ function up(){
  tx('braca',M?(M.k=='poco'?`Andar ${M.n}`:M.w<4?`Criatura ${M.w+1} de 4`:'Guardião do barco'):`Braça ${S.braca}${ch?', guardião':S.fica?', juntando':''}`);
  el('pips').hidden=!!M||ch;[...el('pips').children].forEach((e,i)=>e.classList.toggle('on',i<S.kills));
  tx('nomeAlvo',R.en.n);tx('tempo',R.en.ch?`${Math.max(0,Math.ceil(R.en.t))} s para vencer`:`${f(R.C.dps)} de dano/s`);el('vidaAlvo').style.width=Math.max(0,R.en.v/R.en.max*100)+'%';
- const fz=fotoZona(M?ZON[M.k=='poco'?3:1]:zona(S.braca)),fa=urlM(R.en.k,R.en.ch);if(el('fotoLugar').src!=fz)el('fotoLugar').src=fz;if(el('fotoAlvo').src!=fa)el('fotoAlvo').src=fa;
+ const fz=fotoZona(M?ZON[M.k=='poco'?3:1]:zona(S.braca)),fa=`img/figuras/${(R.en.ch?BOS:MON)[R.en.k]}.webp`,poeSrc=(e,s)=>{if(e.dataset.s!=s){e.dataset.s=s;e.src=s}};poeSrc(el('fotoLugar'),fz);poeSrc(el('fotoAlvo'),fa);
  el('trilha').hidden=!!M;const n10=(S.braca-1)%10;[...el('passos10').children].forEach((e,i)=>e.classList.toggle('on',i<=n10));tx('falta',ch?'Guardião':`Guardião em ${9-n10} ${n10==8?'braça':'braças'}`);
  el('desce').hidden=!S.preso&&!M;tx('desce',M?'Sair daqui':'Tentar descer de novo');
  S.corda.forEach((h,i)=>{if(!h)return;const c=document.querySelector(`[data-c="${i}"]`),x=R.C.s[i];if(!c||!x)return;const p=k=>c.querySelector(`[data-c${k}]`),t=(e,s)=>{if(e.textContent!=s)e.textContent=s};t(p(1),S.niv[i]);t(p(2),f(poder(x)));p(3).style.width=Math.max(0,Math.min(1,R.hp[i]/x.v))*100+'%';p(4).style.width=(1-Math.max(0,Math.min(1,R.hab[i]/HAB[h][3])))*100+'%';t(p(5),`${f(Math.max(0,R.hp[i]))} / ${f(x.v)}`);t(p(6),R.hp[i]<=0?'Caiu':R.hab[i]>0?`${innerWidth<600?'':HAB[h][0].replace('!','')+' em '}${Math.ceil(R.hab[i])} s`:'Pronta');c.classList.toggle('caiu',R.hp[i]<=0)});
@@ -139,10 +146,10 @@ function up(){
 }
 const dlg=$('dlg');
 const D=(t,p,b)=>{dlg.className='';dlg.innerHTML=`<h2 id="dt">${t}</h2>${p}<div class="bots">${b||'<button class="b" data-a="fecha">Continuar</button>'}</div>`;if(!dlg.open)dlg.showModal()};
-function apresenta(h,titulo,extra,mais){const q=HAB[h.id],e=1+(S.her[h.id]-1)*.3,x={d:h.d*e,v:h.v*e},s=spritePessoa(h.id,'parado',0).s,k='pe'+h.id,big=ARTE[h.id]?`<img class="corpo" alt="${h.n}" src="${ARTE[h.id].corpo}">`:`<img class="px corpo" alt="${h.n}" src="${url(k,s)}">`;
- dlg.className='novo';dlg.innerHTML=`<p class="faixa">${ico('coroa')}<span>${titulo}</span></p><div class="moldura" style="--c:${RAR[h.r].c}"><div class="raios ${ARTE[h.id]?'arte':''}">${big}</div><div class="info"><div class="nome"><h2 id="dt">${h.n}</h2><p class="rar">${RAR[h.r].n}</p></div><p class="sobre">${h.of[0].toUpperCase()+h.of.slice(1)}. ${extra}</p>
- <div class="dados"><dl><dt>${ico('vida')}Vida</dt><dd>${f(x.v)}</dd><dt>${ico('aventura')}Poder</dt><dd>${f(poder(x))}</dd><dt>${ico('raio')}Habilidade</dt><dd>a cada ${q[3]} s</dd></dl>${ARTE[h.id]&&SPRITES[h.id]?`<img class="px mini" alt="" src="img/sprites/${h.id}-parado.png">`:''}</div>
- <div class="hab">${ico({cura:'onda',golpe:'aventura',furia:'raio',escudo:'traje',atordoa:'coroa'}[q[1]])}<div><b>${q[0]}</b><p>${HTX[q[1]](q[2]).replace(/^./,c=>c.toUpperCase())}.</p></div></div><div class="hab">${ico('corda')}<div><b>Na corda</b><p>${h.tx}.</p></div></div>
+function apresenta(h,titulo,extra,mais){const q=HAB[h.id],e=1+(S.her[h.id]-1)*.3,x={d:h.d*e,v:h.v*e},big=CORPO[h.id]?`<img class="corpo" alt="${h.n}" src="${CORPO[h.id]}">`:h.arte?`<img class="corpo inteiro" alt="${h.n}" src="img/figuras/${h.id}.webp">`:`<img class="px corpo" alt="${h.n}" src="${url('pe'+h.id,spritePessoa(h.id,'parado',0).s)}">`;
+ dlg.className='novo';dlg.innerHTML=`<p class="faixa">${ico('coroa')}<span>${titulo}</span></p><div class="moldura" style="--c:${RAR[h.r].c}"><div class="raios ${CORPO[h.id]?'arte':''}">${big}</div><div class="info"><div class="nome"><h2 id="dt">${h.n}</h2><p class="rar">${RAR[h.r].n}</p></div><p class="sobre">${h.of[0].toUpperCase()+h.of.slice(1)}. ${extra}</p>
+ <div class="dados"><dl><dt>${ico('vida')}Vida</dt><dd>${f(x.v)}</dd><dt>${ico('poder')}Poder</dt><dd>${f(poder(x))}</dd><dt>${ico('raio')}Habilidade</dt><dd>a cada ${q[3]} s</dd></dl>${CORPO[h.id]?`<img class="mini" alt="" src="img/figuras/${h.id}.webp">`:''}</div>
+ <div class="hab">${ico({cura:'onda',golpe:'poder',furia:'raio',escudo:'traje',atordoa:'coroa'}[q[1]])}<div><b>${q[0]}</b><p>${HTX[q[1]](q[2]).replace(/^./,c=>c.toUpperCase())}.</p></div></div><div class="hab">${ico('corda')}<div><b>Na corda</b><p>${h.tx}.</p></div></div>
  <div class="bots"><button class="b" data-a="fecha">Confirmar</button>${mais?`<button class="b2" data-a="abre">Abrir outra (${f(S.garrafas)})</button>`:''}</div></div></div>`;if(!dlg.open)dlg.showModal()}
 const refaz=()=>{R=rodada(S,R.modo)};
 const vaiPara=(m,a)=>{aberto=true;menu=m;aba=a;sel=-1;trecho=null;if(a=='diario')S.lidas=DIA.filter(p=>p[0]<=S.rec).length;$('aba').scrollTop=0;rp();mede()};const fechaP=()=>{aberto=false;sel=-1;rp();mede()};
@@ -165,7 +172,7 @@ const AZ={
  mais(b){const it=S.itens.find(x=>x.i==b.dataset.i);if(!it||it.p>9||S.ferro<custoI(it))return;S.ferro-=custoI(it);it.p++;vira(S);S.dia.forja++;toca('compra',S.cfg);rp();AZ.item(b)},
  quebra(b){const it=S.itens.find(x=>x.i==b.dataset.i);if(it&&!usando(S,it.i)){S.itens=S.itens.filter(x=>x!=it);S.ferro+=SUCATA[it.r]}rp();dlg.close()},
  funde(b){const it=funde(S,+b.dataset.r);if(!it)return;vira(S);S.dia.forja++;toca('item',S.cfg);rp();D('Saiu do fogo',cartao(it))},
- choca(){const q=choca(S);if(!q)return;toca('garrafa',S.cfg);rp();D(FIL[q.k].n,`<div class="foto">${imgM(q.k)}</div><p>${q.nova?'Nasceu e já quer ir junto.':'Mais um igual: o bônus aumentou.'} Dá +${pct(bonF(S,q.k))} ${FIL[q.k].tx}.</p>`)},
+ choca(){const q=choca(S);if(!q)return;toca('garrafa',S.cfg);rp();D(FIL[q.k].n,`<div class="foto">${imgF(q.k)}</div><p>${q.nova?'Nasceu e já quer ir junto.':'Mais um igual: o bônus aumentou.'} Dá +${pct(bonF(S,q.k))} ${FIL[q.k].tx}.</p>`)},
  segue(b){const k=+b.dataset.k;if(S.fil[k])S.segue=k;rp()},
  mapa(b){trecho=Math.max(0,(trecho??Math.floor((S.braca-1)/10))+ +b.dataset.n);rp()},
  vai(b){const d=+b.dataset.d;if(d>S.max||d%10==0)return;S.fica=d==S.max?0:d;S.braca=d;S.kills=0;S.preso=0;R=rodada(S);rp()},
@@ -209,12 +216,12 @@ function volta(seg){const r=fora(S,seg);if(seg>120&&r.mortes)D('A corda aguentou
 const COR={golpe:'#fff',cura:'#8fe39a',furia:'#ecf24d',escudo:'#5fc9d8',atordoa:'#ecf24d'};
 const linhas=[];const conta=(i,t,c)=>{linhas.push(`<p style="color:${c}">${i}${t}</p>`);if(linhas.length>3)linhas.shift();$('registro').innerHTML=linhas.join('')};
 let somaD=0,tempoD=0;const achou=(i,t)=>{$('achado').innerHTML=i+t;$('achado').hidden=false};
-function eventos(){const c=S.cfg,gh=chaoAlt(H),ch=H-gh+Math.round((gh-36)*.55);for(const e of R.ev){const x=posX(e.i||0),ex=posE(),alto=ch-(R.en.ch?70:34);
- if(e.k=='golpe'){somaD+=e.d;anim[e.i]=1;dor=1;sopra(f(e.d),ex,alto,e.cr?'#ecf24d':'#fff',e.cr?17:12);solta(ex-8,ch-14,e.cr?'#ecf24d':'#fff',e.cr?10:4);if(e.cr)treme=1;toca(e.cr?'critico':'golpe',c)}
- if(e.k=='apanhou'){sopra('-'+f(e.d),x,ch-34,'#ff9c8a',12);solta(x,ch-14,'#ff9c8a',4);toca('apanhou',c)}
- if(e.k=='hab'){conta(ico('sal'),`${curto(S.corda[e.i])} usou ${e.n}`,'#d9a6ff');sopra(e.n,x,ch-48,COR[e.t],12);solta(x,ch-14,COR[e.t],12,70);toca('habilidade',c)}
- if(e.k=='morreu'){if(performance.now()-tempoD>2500){tempoD=performance.now();conta(ico('arma','#dfe5ff'),`+${f(somaD)} de dano da equipe`,'#7fe3a4');conta(ico('conchas'),`+${f(e.g)} conchas`,'#ffcf5c')}somaD=0;sopra('+'+f(e.g),ex,ch-18,'#ecf24d',e.ch?20:13);solta(ex,ch-12,'#f4a98a',e.ch?40:12,e.ch?120:60);toca('morreu',c)}
- if(e.k=='item'&&!e.it.suc){achou(imgI(e.it.s,e.it.r),SLO[e.it.s].nm[e.it.r]);sopra(SLO[e.it.s].nm[e.it.r],ex,ch-6,RAR[e.it.r].c,13);toca('item',c);if(aba=='itens'&&!dlg.open)rp()}
+function eventos(){const c=S.cfg,Y=n=>base()-n*U();for(const e of R.ev){const x=posX(e.i||0),ex=posE(),alto=Y(R.en.ch?84:58);
+ if(e.k=='golpe'){somaD+=e.d;anim[e.i]=1;dor=1;sopra(f(e.d),ex,alto,e.cr?'#ecf24d':'#fff',e.cr?17:12);solta(ex-30*sc,Y(20),e.cr?'#ecf24d':'#fff',e.cr?10:4);if(e.cr)treme=1;toca(e.cr?'critico':'golpe',c)}
+ if(e.k=='apanhou'){sopra('-'+f(e.d),x,Y(52),'#ff9c8a',12);solta(x,Y(20),'#ff9c8a',4);toca('apanhou',c)}
+ if(e.k=='hab'){conta(ico('amuleto'),`${curto(S.corda[e.i])} usou ${e.n}`,'#d9a6ff');sopra(e.n,x,Y(66),COR[e.t],12);solta(x,Y(20),COR[e.t],12,70);toca('habilidade',c)}
+ if(e.k=='morreu'){if(performance.now()-tempoD>2500){tempoD=performance.now();conta(ico('arma'),`+${f(somaD)} de dano da equipe`,'#7fe3a4');conta(ico('conchas'),`+${f(e.g)} conchas`,'#ffcf5c')}somaD=0;sopra('+'+f(e.g),ex,Y(24),'#ecf24d',e.ch?20:13);solta(ex,Y(18),'#f4a98a',e.ch?40:12,e.ch?120:60);toca('morreu',c)}
+ if(e.k=='item'&&!e.it.suc){achou(imgI(e.it.s,e.it.r),SLO[e.it.s].nm[e.it.r]);sopra(SLO[e.it.s].nm[e.it.r],ex,Y(12),RAR[e.it.r].c,13);toca('item',c);if(aba=='itens'&&!dlg.open)rp()}
  if(e.k=='garrafa'){achou(ico('garrafas'),'+1 garrafa');diz('Você ganhou uma garrafa.');sopra('Garrafa!',W/2,H*.45,'#bdf0ee',20);toca('garrafa',c)}
  if(e.k=='aviso'&&aba=='poco'&&!dlg.open)rp();
  if(e.k=='aviso')sopra(e.s,W/2,H*.35,'#fff',18);

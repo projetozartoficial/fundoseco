@@ -8,6 +8,10 @@ const RAR=[{n:'Raso',c:'#b9d8d2',p:62},{n:'Meia-água',c:'#5fc9d8',p:27},{n:'Fun
 const viz=(i,c)=>[i-1,i+1].filter(j=>c[j]);
 const todos=c=>c.map((h,j)=>h?j:-1).filter(j=>j>=0);
 const HER=[
+{id:'teo',n:'Téo',of:'vai na frente porque alguém tem que ir',r:3,d:9,v:95,arte:1,tx:'Na frente da corda, todos causam +50% de dano',no:(i,c)=>i==0?todos(c).map(j=>[j,'dano',1.5]):[]},
+{id:'maite',n:'Maitê',of:'sempre encontra um jeito de seguir em frente',r:1,d:7,v:58,arte:1,tx:'No meio da corda, dá +30% de vida para todos',no:(i,c)=>i==2?todos(c).map(j=>[j,'vida',1.3]):[]},
+{id:'naira',n:'Naira',of:'duas lâminas e pouca conversa',r:2,d:8,v:60,arte:1,tx:'Logo atrás de alguém, causa +60% de dano',no:(i,c)=>c[i-1]?[[i,'dano',1.6]]:[]},
+{id:'caio',n:'Caio',of:'desceu para achar o irmão',r:0,d:6,v:44,arte:1,tx:'Quem está na frente dele causa +30% de dano',no:(i,c)=>c[i-1]?[[i-1,'dano',1.3]]:[]},
 {id:'dita',n:'Dita',of:'faroleira sem farol',r:0,d:4,v:34,cor:'#d9483b',cab:'lenco',pele:'#8a5638',mao:'lampiao',tx:'Quem está ao lado dela causa +25% de dano',no:(i,c)=>viz(i,c).map(j=>[j,'dano',1.25])},
 {id:'caco',n:'Caco',of:'pescador sem peixe',r:0,d:6,v:42,cor:'#2f7f9e',cab:'palha',pele:'#c98d62',mao:'arpao',tx:'Numa ponta da corda, causa +60% de dano',no:(i,c)=>i==0||i==4?[[i,'dano',1.6]]:[]},
 {id:'nono',n:'Nonô',of:'remendeira de rede',r:0,d:4,v:46,cor:'#7b4f9d',cab:'coque',pele:'#e0ab84',mao:'rede',tx:'Quem está na frente dela ganha +50% de vida',no:(i,c)=>c[i-1]?[[i-1,'vida',1.5]]:[]},
@@ -16,24 +20,23 @@ const HER=[
 {id:'zuza',n:'Zuza',of:'arpoador de baleia nenhuma',r:1,d:10,v:44,cor:'#23484d',cab:'palha',pele:'#4d2f20',mao:'arpao',tx:'Causa +25% de dano por pessoa à frente dele',no:(i,c)=>{const k=todos(c).filter(j=>j<i).length;return k?[[i,'dano',1+.25*k]]:[]}},
 {id:'vaz',n:'Seu Vazante',of:'previa a maré, errou uma vez',r:1,d:7,v:60,cor:'#4f8f6a',cab:'barba',pele:'#e0ab84',mao:'cajado',tx:'Quem está ao lado ganha +60% de vida',no:(i,c)=>viz(i,c).map(j=>[j,'vida',1.6])},
 {id:'quit',n:'Quitéria',of:'cartógrafa do fundo',r:1,d:8,v:46,cor:'#e07a9a',cab:'coque',pele:'#8a5638',mao:'mapa',tx:'Quem está na frente dela causa +80% de dano',no:(i,c)=>c[i-1]?[[i-1,'dano',1.8]]:[]},
-{id:'maite',n:'Maitê',of:'sempre encontra um jeito de seguir em frente',r:1,d:7,v:58,cor:'#e9eee6',cab:'coque',pele:'#c98d62',mao:'nada',tx:'No meio da corda, dá +30% de vida para todos',no:(i,c)=>i==2?todos(c).map(j=>[j,'vida',1.3]):[]},
 {id:'olavo',n:'Olavo Âncora',of:'segurou um navio sozinho',r:2,d:12,v:130,cor:'#5b6770',cab:'barba',pele:'#c98d62',mao:'ancora',tx:'Na frente, dá +60% de vida para a corda toda',no:(i,c)=>i==0?todos(c).map(j=>[j,'vida',1.6]):[]},
 {id:'miuda',n:'Miúda',of:'ouve o mar nas conchas',r:2,d:14,v:60,cor:'#ecf24d',cab:'capuz',pele:'#5f3b28',mao:'concha',tx:'Quem está ao lado causa o dobro de dano',no:(i,c)=>viz(i,c).map(j=>[j,'dano',2])},
 {id:'tome',n:'Tomé Sem-Sombra',of:'ninguém lembra de ter chamado',r:2,d:18,v:80,cor:'#1d1830',cab:'capuz',pele:'#9fb3b0',mao:'arpao',tx:'Sem ninguém ao lado, causa 4 vezes o dano',no:(i,c)=>viz(i,c).length?[]:[[i,'dano',4]]},
 {id:'onda',n:'A Última Onda',of:'ficou para trás quando o mar foi',r:3,d:26,v:140,cor:'#3fc1d6',cab:'onda',pele:'#bdf0ee',mao:'nada',tx:'Com a corda cheia, todos causam +120% de dano',no:(i,c)=>todos(c).length==5?todos(c).map(j=>[j,'dano',2.2]):[]}];
 const HID=Object.fromEntries(HER.map(h=>[h.id,h]));
-const ZON=[{ate:20,n:'Praia Sem Fim',a:'#1b2763',b:'#9a6a94',l:'#333f82',m:'#262d66',o:'#9294c0',c:'#92707f',t:'#6c5068'},
-{ate:45,n:'Cemitério de Barcos',a:'#1a1f52',b:'#94527c',l:'#43357a',m:'#2b2358',c:'#80596f',t:'#5b3e5c'},
-{ate:75,n:'Sargaço Morto',a:'#0f2c50',b:'#2a7a7c',l:'#1b5562',m:'#0f3a49',c:'#47716a',t:'#2f5553',esc:1},
-{ate:1e9,n:'A Fossa',a:'#14264f',b:'#0a1230',l:'#16264f',m:'#0d1838',c:'#2c3f63',t:'#1a2947',esc:1}];
+const ZON=[{ate:20,n:'Praia Sem Fim',img:'praia',a:'#1b2763',b:'#9a6a94',l:'#333f82',m:'#262d66',o:'#9294c0',c:'#92707f',t:'#6c5068'},
+{ate:45,n:'Cemitério de Barcos',img:'barcos',a:'#1a1f52',b:'#94527c',l:'#43357a',m:'#2b2358',c:'#80596f',t:'#5b3e5c'},
+{ate:75,n:'Sargaço Morto',img:'sargaco',a:'#0f2c50',b:'#2a7a7c',l:'#1b5562',m:'#0f3a49',c:'#47716a',t:'#2f5553',esc:1},
+{ate:1e9,n:'A Fossa',img:'fossa',a:'#14264f',b:'#0a1230',l:'#16264f',m:'#0d1838',c:'#2c3f63',t:'#1a2947',esc:1}];
 const zona=d=>ZON.find(z=>d<=z.ate);
-const BIX=['Siri-carcaça','Peixe-de-perna','Ouriço rolador','Enguia de areia','Água-viva seca'];
-const CHE=['Capitão Craca','A Moreia Cega','Polvo de Oito Cofres','O Casco que Anda','Mãe dos Siris'];
+const BIX=['Caranguejo Gigante','Peixe-espinho','Polvo Gritador','Siri Azul','Polvo do Limo'];
+const CHE=['Capitão Craca','O Dentuço Cego','Polvo de Oito Cofres','A Boca do Limo','Mãe dos Siris'];
 // Habilidades disparam sozinhas. x = força (golpe: vezes o dano; cura/escudo: parte da vida; furia: dano da equipe; atordoa: segundos)
-const HAB={dita:['Acende!','furia',1.5,14],caco:['Arpoada','golpe',5,9],nono:['Remendo','cura',.25,12],bento:['Sal na ferida','golpe',4,8],irma:['Peito de bronze','escudo',.4,14],zuza:['Três de uma vez','golpe',8,12],vaz:['Fôlego velho','cura',.35,13],quit:['Atalho','furia',1.8,15],maite:['Maré Interior','cura',.15,9],olavo:['Âncora!','atordoa',3,14],miuda:['Canto da concha','atordoa',2.5,11],tome:['Ninguém viu','golpe',12,14],onda:['A volta do mar','golpe',15,16]};
+const HAB={teo:['Arpão de Ponta','golpe',9,14],naira:['Lâminas Gêmeas','golpe',7,11],caio:['Corte Raso','golpe',5,9],dita:['Acende!','furia',1.5,14],caco:['Arpoada','golpe',5,9],nono:['Remendo','cura',.25,12],bento:['Sal na ferida','golpe',4,8],irma:['Peito de bronze','escudo',.4,14],zuza:['Três de uma vez','golpe',8,12],vaz:['Fôlego velho','cura',.35,13],quit:['Atalho','furia',1.8,15],maite:['Maré Interior','cura',.15,9],olavo:['Âncora!','atordoa',3,14],miuda:['Canto da concha','atordoa',2.5,11],tome:['Ninguém viu','golpe',12,14],onda:['A volta do mar','golpe',15,16]};
 const HTX={furia:x=>`equipe causa +${Math.round((x-1)*100)}% de dano por 4 s`,golpe:x=>`golpe de ${x} vezes o dano`,cura:x=>`cura ${x*100}% da vida de todos`,escudo:x=>`escudo de ${x*100}% da própria vida para a corda`,atordoa:x=>`atordoa a criatura por ${String(x).replace('.',',')} s`};
-const SLO={arma:{n:'Arma',tx:'dano',nm:['Arpão cego','Arpão de osso','Arpão de maré','Dente da Moreia']},traje:{n:'Traje',tx:'vida',nm:['Colete de cortiça','Traje remendado','Traje de chumbo','Pele da Fossa']},amuleto:{n:'Amuleto',tx:'força da habilidade',nm:['Chumbada','Búzio rachado','Pérola torta','Olho de Farol']}};
-const DESC={arma:['Mais ferrugem que ponta, mas ainda fura.','Leve, torto e difícil de quebrar.','Volta para a mão como se tivesse maré.','A Moreia ainda procura por ele.'],traje:['Boia muito bem. Pena que não tem água.','Cada remendo foi de alguém que voltou.','Pesa no corpo e segura qualquer pancada.','Ninguém sabe do que era essa pele.'],amuleto:['Um peso de pesca com nó de família.','Dá para ouvir metade do mar.','Cresceu errado e brilha certo.','A última luz que o farol acendeu.']};
+const SLO={arma:{n:'Arma',tx:'dano',nm:['Espada Enferrujada','Lança de Convés','Martelo de Quilha','Lança de Cristal']},traje:{n:'Traje',tx:'vida',nm:['Camisa Remendada','Botas de Vazante','Capacete de Couro','Manto Rubro']},amuleto:{n:'Amuleto',tx:'força da habilidade',nm:['Corda Velha','Anel de Sal','Colar de Gota','Lasca Abissal']}};
+const DESC={arma:['Uma espada velha, mas ainda útil na luta.','Ponta boa, cabo firme, dono desconhecido.','Já pregou navio. Agora prega siri.','Fria na mão, quente no alvo.'],traje:['Cada remendo foi de alguém que voltou.','Feitas para andar onde a água já foi.','Aperta um pouco, protege bastante.','Ninguém sabe de quem era. Todo mundo recua.'],amuleto:['Um pedaço da primeira corda da equipe.','O sal dentro da pedra nunca acaba.','A última gota que o mar deixou cair.','Vibra quando algo grande está por perto.']};
 const MOCHILA=120,SUCATA=[1,3,10,40];
 const valor=it=>Math.round([10,20,35,60][it.r]*(1+it.l/40)*(1+.15*it.p));
 const crit=it=>[0,0,4,8][it.r];
@@ -49,7 +52,7 @@ function equipaMelhor(S){S.eq={};for(const s in SLO){const l=S.itens.filter(i=>i
 const FUSAO=[3,12,40];
 const soltos=(S,r)=>S.itens.filter(it=>it.r==r&&!it.p&&!usando(S,it.i)).sort((a,b)=>valor(a)-valor(b));
 function funde(S,r){const q=soltos(S,r).slice(0,4);if(q.length<4||S.ferro<FUSAO[r])return null;S.ferro-=FUSAO[r];S.itens=S.itens.filter(x=>!q.includes(x));const it={i:++S.nit,s:q[Math.floor(Math.random()*4)].s,r:r+1,l:Math.max(...q.map(x=>x.l)),p:0};S.itens.push(it);return it}
-const FIL=[{n:'Siri-mirim',s:'dano',tx:'de dano da corda',b:.12},{n:'Perninha',s:'conchas',tx:'de conchas',b:.2},{n:'Rolinho',s:'vida',tx:'de vida da corda',b:.15},{n:'Enguinha',s:'am',tx:'de força das habilidades',b:.15},{n:'Gelatina',s:'cr',tx:'de chance de crítico',b:.03}];
+const FIL=[{n:'Farol',s:'dano',tx:'de dano da corda',b:.12},{n:'Espinhinho',s:'conchas',tx:'de conchas',b:.2},{n:'Polvinho',s:'vida',tx:'de vida da corda',b:.15},{n:'Siri-mirim',s:'am',tx:'de força das habilidades',b:.15},{n:'Limo',s:'cr',tx:'de chance de crítico',b:.03}];
 const bonF=(S,k)=>FIL[k].b*(1+(S.fil[k]-1)*.4);
 function choca(S){if(S.ovas<1)return null;S.ovas--;const k=Math.floor(Math.random()*5),nova=!S.fil[k];S.fil[k]++;if(S.segue<0)S.segue=k;return{k,nova}}
 const fDia=S=>10+Math.floor(S.rec/2);
@@ -67,9 +70,9 @@ const DIA=[[1,'O dia em que foi embora','O mar saiu numa terça, de madrugada, s
 [60,'Pegadas','Achamos cinco pares de pegadas amarrados por uma marca de corda. São do nosso tamanho.'],
 [75,'A Fossa','Aqui o chão respira. Sobe um vento salgado de seis em seis horas, no horário certinho da maré.'],
 [100,'O ralo','Não é um ralo. É uma porta, e está encostada. Alguém do outro lado pediu silêncio, que o mar pegou no sono.']];
-const novo=()=>({v:1,conchas:0,ferro:0,garrafas:1,sal:0,braca:1,max:1,rec:1,kills:0,preso:0,her:{dita:1,caco:1},corda:['caco','dita',null,null,null],niv:[1,1,1,1,1],gear:{arpao:0,traje:0,lampiao:0},mem:{forca:0,folego:0,bolso:0,sono:0,atalho:0},mares:0,pity:0,abertas:0,lidas:0,itens:[],nit:0,eq:{},auto:{arma:0,traje:0,amuleto:0},log:{n:0,dia:0},exp:[],est:{mata:0,chefe:0,itens:0,seg:0},cfg:{som:0,vol:40,num:1,tremor:1},ovas:0,fil:[0,0,0,0,0],segue:-1,dia:diaNovo(),fica:0,poco:0,nau:[{n:0,dia:0},{n:0,dia:0},{n:0,dia:0}],t:Date.now()});
-const vidaB=d=>24*Math.pow(1.19,d-1)*(d%10?1:7);
-const atkB=d=>3*Math.pow(1.165,d-1)*(d%10?1:1.9);
+const novo=()=>({v:1,conchas:0,ferro:0,garrafas:1,sal:0,braca:1,max:1,rec:1,kills:0,preso:0,arte:1,her:{teo:1,naira:1,maite:1,caio:1},corda:['teo','naira','maite','caio',null],niv:[1,1,1,1,1],gear:{arpao:0,traje:0,lampiao:0},mem:{forca:0,folego:0,bolso:0,sono:0,atalho:0},mares:0,pity:0,abertas:0,lidas:0,itens:[],nit:0,eq:{},auto:{arma:0,traje:0,amuleto:0},log:{n:0,dia:0},exp:[],est:{mata:0,chefe:0,itens:0,seg:0},cfg:{som:0,vol:40,num:1,tremor:1},ovas:0,fil:[1,0,0,0,0],segue:0,dia:diaNovo(),fica:0,poco:0,nau:[{n:0,dia:0},{n:0,dia:0},{n:0,dia:0}],t:Date.now()});
+const vidaB=d=>44*Math.pow(1.19,d-1)*(d%10?1:7);
+const atkB=d=>4.2*Math.pow(1.165,d-1)*(d%10?1:1.9);
 const premio=d=>3*Math.pow(1.13,d-1)*(d%10?1:9);
 const pot=n=>n*Math.pow(2,Math.floor(n/25));
 const custoN=(i,n)=>Math.ceil([5,7,12,20,35][i]*Math.pow(1.085,n-1));
@@ -145,10 +148,11 @@ function conserta(o){ // aceita só save válido
  for(const k of['conchas','ferro','garrafas','sal','kills','preso','mares','pity','abertas','lidas','t'])b[k]=n(o[k],b[k]);
  for(const k of['ferro','garrafas','sal','kills','mares','pity','abertas','lidas'])b[k]=Math.floor(b[k]);
  for(const k of['braca','max','rec'])b[k]=Math.max(1,Math.floor(n(o[k],1,3000)));b.max=Math.max(b.max,b.braca);b.rec=Math.max(b.rec,b.max);
- b.her={};for(const h of HER){const q=Math.floor(n(o.her?.[h.id],0,1e6));if(q)b.her[h.id]=q}if(!Object.keys(b.her).length)b.her={dita:1,caco:1};
+ b.her={};for(const h of HER){const q=Math.floor(n(o.her?.[h.id],0,1e6));if(q)b.her[h.id]=q}for(const h of HER)if(h.arte&&!b.her[h.id])b.her[h.id]=1;
+ if(!o.arte)o={...o,corda:['teo','naira','maite','caio',null],exp:[]};// saves antigos recebem a equipe nova
  const u=new Set;b.corda=[0,1,2,3,4].map(i=>{const h=o.corda?.[i];return typeof h=='string'&&Object.hasOwn(b.her,h)&&!u.has(h)?(u.add(h),h):null});if(!u.size)b.corda[0]=Object.keys(b.her)[0];
  b.niv=b.niv.map((x,i)=>Math.max(1,Math.floor(n(o.niv?.[i],1,9000))));
- b.ovas=Math.floor(n(o.ovas));b.fil=b.fil.map((_,i)=>Math.floor(n(o.fil?.[i],0,1e5)));b.segue=Number.isInteger(o.segue)&&b.fil[o.segue]>0?o.segue:-1;
+ b.ovas=Math.floor(n(o.ovas));b.fil=b.fil.map((_,i)=>Math.floor(n(o.fil?.[i],0,1e5)));if(!b.fil[0])b.fil[0]=1;b.segue=Number.isInteger(o.segue)&&b.fil[o.segue]>0?o.segue:-1;
  if(o.dia?.d===hoje()){for(const m of MIS)b.dia[m.k]=n(o.dia[m.k]);b.dia.pego=MIS.map(m=>m.k).filter(k=>Array.isArray(o.dia.pego)&&o.dia.pego.includes(k))}
  for(const k in b.auto)b.auto[k]=Math.floor(n(typeof o.auto=='number'?o.auto:o.auto?.[k],0,3));
  for(const k in b.est)b.est[k]=n(o.est?.[k]);for(const k in b.cfg)b.cfg[k]=n(o.cfg?.[k],b.cfg[k],100);b.log={n:Math.floor(n(o.log?.n,0,29)),dia:n(o.log?.dia)};
