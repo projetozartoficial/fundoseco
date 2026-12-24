@@ -1,0 +1,1 @@
+Sprites em PNG. Veja o README na raiz.

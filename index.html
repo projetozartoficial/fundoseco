@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fundo Seco</title>
+<meta name="claude:search" content="Fundo Seco é um idle RPG em pixel art, em português, que roda no navegador. Uma equipe de cinco pessoas amarrada na mesma corda desce sozinha o fundo de um mar que foi embora, enfrentando criaturas e guardiões. Tem itens com raridade, oficina, filhotes, mapa, torre, naufrágios, expedições, login diário e modo barra. Visual escuro em verde petróleo, salmão e amarelo.">
+<!-- Segurança: só roda arquivos do próprio site e não envia nada para fora. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071d22">
+<meta name="description" content="Fundo Seco, da Zart Jogos: idle RPG gratuito em pixel art. O mar foi embora e uma equipe amarrada na mesma corda desce para descobrir para onde.">
+<meta property="og:title" content="Fundo Seco, da Zart Jogos">
+<meta property="og:description" content="O mar foi embora. Amarre a sua equipe na corda e desça.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta name="author" content="Grupo Zart">
+<link rel="icon" type="image/png" href="img/icone.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pula" href="#aba">Pular para o painel</a>
+<div id="jogo">
+  <header>
+    <h1>Fundo Seco</h1>
+    <div id="bolsa"></div>
+    <div id="atalhos"></div>
+  </header>
+  <main>
+    <div id="lar"><section id="cena" aria-label="Luta">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div id="hud"><div><b id="lugar"></b><span id="braca"></span><div id="pips" aria-hidden="true"></div></div>
+      <div id="alvo"><b id="nomeAlvo"></b><i><em id="vidaAlvo"></em></i><span id="tempo"></span></div></div>
+      <button class="b" id="desce" hidden>Tentar de novo</button>
+      <button class="b2" id="sai" hidden>Fechar modo barra</button>
+    </section></div>
+    <section id="time" aria-label="Equipe"></section>
+    <section id="painel">
+      <div id="subs" role="tablist" aria-label="Telas"></div>
+      <div id="aba" tabindex="-1"></div>
+      <footer>Fundo Seco, da Zart Jogos, um projeto do Grupo Zart.
+        <a href="legal.html#privacidade">Privacidade</a> <a href="legal.html#termos">Termos</a> <a href="legal.html#reembolso">Reembolso</a> <a href="legal.html#cookies">Cookies</a></footer>
+    </section>
+  </main>
+  <nav id="menu" aria-label="Menu principal"></nav>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="fala" class="sr" role="status"></div>
+<script src="js/motor.js"></script>
+<script src="js/desenho.js"></script>
+<script src="js/som.js"></script>
+<script src="js/tela.js"></script>
+</body>
+</html>
