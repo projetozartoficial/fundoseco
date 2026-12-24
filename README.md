@@ -15,7 +15,7 @@ js/desenho.js     arte em código, convertida em pixel art
 js/som.js         efeitos sonoros gerados na hora
 js/tela.js        interface, cena da luta e salvamento
 img/sprites/      sprites em PNG (opcional)
-fonts/            Jersey 15 e Nunito Sans, com as licenças
+fonts/            Jersey 15 e Roboto Condensed, com as licenças
 ```
 
 ## Trocar um personagem por sprite em PNG

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fundo Seco</title>
-<meta name="claude:search" content="Fundo Seco é um idle RPG em pixel art, em português, que roda no navegador. Uma equipe de cinco pessoas amarrada na mesma corda desce sozinha o fundo de um mar que foi embora, enfrentando criaturas e guardiões. Tem itens com raridade, oficina, filhotes, mapa, torre, naufrágios, expedições, login diário e modo barra. Visual escuro em verde petróleo, salmão e amarelo.">
+<meta name="claude:search" content="Fundo Seco é um idle RPG em pixel art, em português, que roda no navegador. Uma equipe de cinco pessoas amarrada na mesma corda desce sozinha o fundo de um mar que foi embora, enfrentando criaturas e guardiões. Tem itens com raridade, oficina, filhotes, mapa, torre, naufrágios, expedições, login diário e modo barra. Visual noturno em azul-marinho, com molduras, corda dourada, vermelho e amarelo.">
 <!-- Segurança: só roda arquivos do próprio site e não envia nada para fora. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<a class="pula" href="#aba">Pular para o painel</a>
+<a class="pula" href="#menu">Pular para o menu</a>
 <div id="jogo">
   <header>
     <div id="marca"><p class="zart"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M9 41V15l12 10L32 6l11 19 12-10v26Z" fill="currentColor"/><path d="M9 43h46v6H9z" fill="currentColor"/><circle cx="9" cy="13" r="4" fill="currentColor"/><circle cx="32" cy="4.5" r="4" fill="currentColor"/><circle cx="55" cy="13" r="4" fill="currentColor"/></svg><b>ZART</b> Jogos</p><h1>Fundo Seco</h1></div>
@@ -28,20 +28,25 @@
   <main>
     <div id="lar"><section id="cena" aria-label="Luta">
       <canvas id="cv" aria-hidden="true"></canvas>
-      <div id="hud"><div><b id="lugar"></b><span id="braca"></span><div id="pips" aria-hidden="true"></div></div>
-      <div id="alvo"><b id="nomeAlvo"></b><i><em id="vidaAlvo"></em></i><span id="tempo"></span></div></div>
-      <button class="b" id="desce" hidden>Tentar de novo</button>
+      <div id="hud">
+        <div class="q"><img id="fotoLugar" class="px" alt=""><div><b id="lugar"></b><span id="braca"></span><div id="pips" aria-hidden="true"></div></div></div>
+        <div class="q" id="alvo"><img id="fotoAlvo" class="px" alt=""><div><b id="nomeAlvo"></b><i><em id="vidaAlvo"></em></i><span id="tempo"></span></div></div>
+      </div>
+      <div id="registro" aria-hidden="true"></div>
+      <div id="achado" class="q" hidden></div>
+      <div id="trilha"><div id="passos10" aria-hidden="true"></div><span id="falta"></span></div>
+      <button class="b" id="desce" hidden>Tentar descer de novo</button>
       <button class="b2" id="sai" hidden>Fechar modo barra</button>
     </section></div>
     <section id="time" aria-label="Equipe"></section>
-    <section id="painel">
-      <nav id="subs" aria-label="Telas deste menu"></nav>
-      <div id="aba" tabindex="-1"></div>
-      <footer><p>Um projeto do Grupo Zart. Responsável: wasmorf. Contato: <a href="mailto:projetozart@gmail.com">projetozart@gmail.com</a></p>
-        <a href="legal.html#privacidade">Privacidade</a> <a href="legal.html#termos">Termos</a> <a href="legal.html#reembolso">Reembolso</a> <a href="legal.html#cookies">Cookies</a> <a href="legal.html#sobre">Sobre o Grupo Zart</a> <button id="ck-abre">Preferências de cookies</button></footer>
+    <section id="painel" aria-label="Painel" hidden>
+      <div id="alto"><nav id="subs" aria-label="Telas deste menu"></nav><button id="fecha" class="b2">Voltar à luta</button></div>
+      <div id="aba" tabindex="0" role="region" aria-label="Conteúdo"></div>
     </section>
   </main>
   <nav id="menu" aria-label="Menu principal"></nav>
+  <footer><p>Um projeto do Grupo Zart. Responsável: wasmorf. <a href="mailto:projetozart@gmail.com">projetozart@gmail.com</a></p>
+    <a href="legal.html#privacidade">Privacidade</a><a href="legal.html#termos">Termos</a><a href="legal.html#reembolso">Reembolso</a><a href="legal.html#cookies">Cookies</a><a href="legal.html#sobre">Sobre</a><button id="ck-abre">Preferências de cookies</button></footer>
 </div>
 <section id="aviso" aria-labelledby="ck-t" hidden><div><h2 id="ck-t">Cookies e privacidade</h2>
 <p>O jogo não usa rastreamento nem anúncios. Ele só guarda o seu progresso neste aparelho, se você deixar. Se recusar, dá para jogar igual, mas o progresso some ao fechar a página. <a href="legal.html#privacidade">Política de Privacidade</a></p></div>

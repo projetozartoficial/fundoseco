@@ -21,10 +21,10 @@ const HER=[
 {id:'tome',n:'Tomé Sem-Sombra',of:'ninguém lembra de ter chamado',r:2,d:18,v:80,cor:'#1d1830',cab:'capuz',pele:'#9fb3b0',mao:'arpao',tx:'Sem ninguém ao lado, causa 4 vezes o dano',no:(i,c)=>viz(i,c).length?[]:[[i,'dano',4]]},
 {id:'onda',n:'A Última Onda',of:'ficou para trás quando o mar foi',r:3,d:26,v:140,cor:'#3fc1d6',cab:'onda',pele:'#bdf0ee',mao:'nada',tx:'Com a corda cheia, todos causam +120% de dano',no:(i,c)=>todos(c).length==5?todos(c).map(j=>[j,'dano',2.2]):[]}];
 const HID=Object.fromEntries(HER.map(h=>[h.id,h]));
-const ZON=[{ate:20,n:'Praia Sem Fim',a:'#ffcf9f',b:'#f08f7c',l:'#c9695f',m:'#a34f54',c:'#e9b98d',t:'#c98a66'},
-{ate:45,n:'Cemitério de Barcos',a:'#f7b58d',b:'#a85a78',l:'#7d4568',m:'#573455',c:'#b98379',t:'#8c5a5d'},
-{ate:75,n:'Sargaço Morto',a:'#5fa39a',b:'#1f5f68',l:'#1b525a',m:'#143f47',c:'#547f6c',t:'#365c51',esc:1},
-{ate:1e9,n:'A Fossa',a:'#1d3f5e',b:'#0b1830',l:'#13294a',m:'#0c1c36',c:'#2c3f63',t:'#1a2947',esc:1}];
+const ZON=[{ate:20,n:'Praia Sem Fim',a:'#1b2763',b:'#9a6a94',l:'#333f82',m:'#262d66',o:'#9294c0',c:'#92707f',t:'#6c5068'},
+{ate:45,n:'Cemitério de Barcos',a:'#1a1f52',b:'#94527c',l:'#43357a',m:'#2b2358',c:'#80596f',t:'#5b3e5c'},
+{ate:75,n:'Sargaço Morto',a:'#0f2c50',b:'#2a7a7c',l:'#1b5562',m:'#0f3a49',c:'#47716a',t:'#2f5553',esc:1},
+{ate:1e9,n:'A Fossa',a:'#14264f',b:'#0a1230',l:'#16264f',m:'#0d1838',c:'#2c3f63',t:'#1a2947',esc:1}];
 const zona=d=>ZON.find(z=>d<=z.ate);
 const BIX=['Siri-carcaça','Peixe-de-perna','Ouriço rolador','Enguia de areia','Água-viva seca'];
 const CHE=['Capitão Craca','A Moreia Cega','Polvo de Oito Cofres','O Casco que Anda','Mãe dos Siris'];
